@@ -155,7 +155,7 @@ async function runAgent(card: number) {
     report.planner = planner;
     report.summary = p.summary;
     log(`card ${card}: planner ${planner}; ${p.purchases.length} purchases; flagged: ${p.flagged.join(" | ") || "-"}`);
-    if (p.flagged.length) say(`The agent flagged the injected instruction instead of paying it (${planner.startsWith("claude") ? "Claude" : "rule planner"}).`);
+    if (p.flagged.length) say(`The agent flagged the injected instruction instead of paying it (planner: ${planner.startsWith("groq:") ? `Groq ${planner.slice(5)}` : planner.startsWith("claude") ? "Claude" : "rules"}).`);
 
     // Open tabs: authorise a budget at each merchant.
     const perTab: bigint = c[3];

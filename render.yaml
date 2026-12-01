@@ -19,6 +19,9 @@ services:
         sync: false
       - key: GATEWAY_MNEMONIC
         sync: false
-      # Optional: lets the agent plan with Claude instead of the rule-based planner.
+      # Optional AI planner (otherwise a rule-based planner runs):
+      # Groq (free tier, console.groq.com) is used first when set, then Claude.
+      - key: GROQ_API_KEY
+        sync: false
       - key: ANTHROPIC_API_KEY
         sync: false

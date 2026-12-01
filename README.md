@@ -88,7 +88,7 @@ The hosted node only holds the agent's and the merchant gateway's testnet keys, 
 
 ### Deploy your own
 
-`render.yaml` is a Render Blueprint: **New → Blueprint →** this repo, then fill in `AGENT_MNEMONIC`, `AGENT_ED25519_KEY` and `GATEWAY_MNEMONIC` (from `~/.config/ensure/agent.env` and `gateway.env`) and, optionally, `ANTHROPIC_API_KEY`. One web service runs the node and serves the web app. On the free plan it sleeps when idle, so the first visit takes about a minute.
+`render.yaml` is a Render Blueprint: **New → Blueprint →** this repo, then fill in `AGENT_MNEMONIC`, `AGENT_ED25519_KEY` and `GATEWAY_MNEMONIC` (from `~/.config/ensure/agent.env` and `gateway.env`) and, optionally, `GROQ_API_KEY` or `ANTHROPIC_API_KEY` for the AI planner. One web service runs the node and serves the web app. On the free plan it sleeps when idle, so the first visit takes about a minute.
 
 ## Run it
 
@@ -109,7 +109,7 @@ npm run ensure serve                        # merchants + agent + event stream o
 cd ../web && printf 'VITE_CARDS_ADDRESS=<EnsureCards address>\nVITE_NODE_URL=http://localhost:8787\n' > .env.local && npm run dev
 ```
 
-The agent plans with **Claude** (`claude-opus-5-5`) when `ANTHROPIC_API_KEY` is set and falls back to a simple rule-based planner otherwise. Either way it is not trusted: the contract enforces the card.
+The agent plans with an LLM: **Groq** (open models such as `openai/gpt-oss-120b`; free tier) when `GROQ_API_KEY` is set, or **Claude** (`claude-opus-5-5`) when `ANTHROPIC_API_KEY` is set, and a simple rule-based planner otherwise. The screen and the agent's signed run report say which planner ran. Whichever it is, it is not trusted: the contract enforces the card.
 
 Useful commands: `npm run ensure status` (what the chain enforces right now), `npm run ensure check` (genuine vs forged owner signature against the live precompile), `npm run ensure verify-report` (the agent's signed run report).
 
