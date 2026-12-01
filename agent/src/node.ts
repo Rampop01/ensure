@@ -17,9 +17,15 @@ import { verifyMessageWithChain } from "@qorechain/qoresign/network";
 import { toHex, formatEther, getAddress, type Hex } from "viem";
 import {
   CHAIN_ID, REST, ROOT, U, loadState, saveState, agent, gateway, cardsAddress, readCards,
-  cardsTx, cardsTxOnChain, voucherBytes, why, balance, broadcast, toUqor, sleep,
+  cardsTx, cardsTxOnChain, voucherBytes, why, balance, broadcast, toUqor, sleep, readEnv, AGENT_ENV,
 } from "./lib.js";
 import { plan, type Offer } from "./planner.js";
+
+// Locally, an AI key may sit in ~/.config/ensure/agent.env; on a host it comes from the environment.
+try {
+  const fromFile = readEnv(AGENT_ENV);
+  for (const k of ["GROQ_API_KEY", "GROQ_MODEL", "ANTHROPIC_API_KEY"]) if (!process.env[k] && fromFile[k]) process.env[k] = fromFile[k];
+} catch { /* no file on a host */ }
 import { signHybridMessage, payNative } from "./cli.js";
 
 const PORT = Number(process.env.PORT ?? 8787);
