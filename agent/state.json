@@ -1,0 +1,33 @@
+{
+  "payees": {
+    "hosting": "qor1hk0se54qpyzkflrp03ahumlfx84tr0dglg0q2f",
+    "domains": "qor1rtuw0735rd3d5c3vrery0r863rgjmxw776pe94",
+    "monitoring": "qor1gunuph93cqymyw6azsluplrxc722jch9m4nwm8",
+    "design-contractor": "qor10xu4pk000lhevgzgl7dt39na8a05ncswpujuef"
+  },
+  "attacker": "qor1azcp3cde9ddcu2zc4ee47y38044u8zy3yz4szh",
+  "cards": "0xad177e7337959cfc5c44b65527696bc609bed593",
+  "merchants": [
+    {
+      "name": "Atlas",
+      "what": "market data",
+      "price": 18000,
+      "addr": "0x1C13f47F6dEe202f2972014C36a834020Fc69513"
+    },
+    {
+      "name": "Northwind",
+      "what": "web search",
+      "price": 9000,
+      "addr": "0xF39bbB4DDF6508AC7d019D3538541C7abC767ce4"
+    },
+    {
+      "name": "Kiln",
+      "what": "GPU minutes",
+      "price": 41000,
+      "addr": "0x0537a43d8E3565315bF730aC234af27f7e990085"
+    }
+  ],
+  "cardNames": {
+    "0": "Research agent"
+  }
+}

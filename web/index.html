@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B0908" />
+    <title>Ensure · quantum-safe cards for AI agents</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="world"></div>
+    <div id="grain"></div>
+
+    <header class="top">
+      <div class="brand">
+        <span class="word">ensure</span>
+        <span class="tag">cards for AI agents</span>
+      </div>
+      <div class="mode" id="mode"></div>
+      <div class="acct" id="acct"></div>
+    </header>
+
+    <aside class="panel left" id="cardPanel"></aside>
+
+    <aside class="panel right">
+      <div class="eyebrow"><span class="dot"></span>Live ledger</div>
+      <ol id="ledger"></ol>
+    </aside>
+
+    <p id="caption"></p>
+
+    <nav class="dock">
+      <div class="switch" id="switch"></div>
+      <button id="run" class="primary"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" /></svg>Run agent</button>
+      <div class="pop-wrap">
+        <button id="attackBtn"><svg viewBox="0 0 16 16"><path d="M8 1 15 14H1z" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M8 6v4M8 11.5v1" stroke="currentColor" stroke-width="1.4" /></svg>Attack</button>
+        <div class="pop" id="attacks"></div>
+      </div>
+      <button id="freeze"><svg viewBox="0 0 16 16"><path d="M8 1v14M2 4.5l12 7M2 11.5l12-7" stroke="currentColor" stroke-width="1.3" fill="none" /></svg><span>Freeze</span></button>
+      <button id="issue"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.4" /></svg>Issue card</button>
+    </nav>
+
+    <main id="landing">
+      <nav class="lnav">
+        <a class="word" href="#top">ensure</a>
+        <div class="links">
+          <a href="#how">How it works</a>
+          <a href="#refuses">Security</a>
+          <a href="#pq">Why post-quantum</a>
+          <a href="#compare">Compare</a>
+        </div>
+        <button class="launch">Launch app</button>
+      </nav>
+
+      <section class="hero" id="top" data-stage="hero">
+        <h1><span>Give your AI</span> <span>a card.</span> <em>Not your wallet.</em></h1>
+        <p class="lede">Spending cards for AI agents. Every payment is an ML-DSA-87 signature that stays safe after quantum computers arrive. The limits live on QoreChain, where no prompt can move them.</p>
+        <button class="launch big enter">Enter</button>
+      </section>
+
+      <section class="problem" data-stage="problem">
+        <div class="num">01 · The problem</div>
+        <h2>Agents need to pay.<br /><em>Today you have two bad options.</em></h2>
+        <div class="options">
+          <article class="bad">
+            <span class="tagline">Option A</span>
+            <h3>Hand over your wallet key</h3>
+            <p>The agent can pay on its own. So can anyone who tricks it: one prompt injection hidden in a web page, one leaked key, and everything is gone.</p>
+          </article>
+          <article class="bad">
+            <span class="tagline">Option B</span>
+            <h3>Approve every payment</h3>
+            <p>Safe, but now you are the bottleneck. An agent that waits for a human on every API call is not autonomous anymore.</p>
+          </article>
+          <article class="good">
+            <span class="tagline">Ensure</span>
+            <h3>Give it a card</h3>
+            <p>The agent pays on its own, thousands of times a day, but only inside limits the chain enforces. Not the AI. Not a promise. The contract.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="how" id="how" data-stage="how">
+        <div class="num">02 · How it works</div>
+        <h2>Authorise now. <em>Settle later.</em></h2>
+        <p class="lsub">The same rhythm as a real card network, rebuilt for machines and for the quantum era.</p>
+        <ol class="steps">
+          <li>
+            <span class="n">01</span>
+            <h3>Issue a card</h3>
+            <p>Give the agent a total budget, a cap per merchant, the merchants it may use and an expiry. You approve it with your post-quantum key, never with a password the AI can see.</p>
+            <code>setCard(agent, limit: 6 QOR, perMerchant: 1.2 QOR, expires: 7d)</code>
+          </li>
+          <li>
+            <span class="n">02</span>
+            <h3>Pay per request</h3>
+            <p>The agent opens a tab at a merchant, then signs an ML-DSA-87 voucher for every request: the running total it owes. Free, instant and off chain. The merchant checks it before serving.</p>
+            <code>sign("voucher" ‖ card ‖ merchant ‖ tab ‖ total = 0.162 QOR)</code>
+          </li>
+          <li>
+            <span class="n">03</span>
+            <h3>Settle on chain</h3>
+            <p>Whenever it likes, the merchant cashes the newest voucher. The contract checks it with QoreChain's <b>pqcVerify</b> precompile and pays the difference. Unused money returns to you.</p>
+            <code>settle(card, merchant, total, sig) → pqcVerify ✓ → paid</code>
+          </li>
+        </ol>
+      </section>
+
+      <section class="refuses" id="refuses" data-stage="refuses">
+        <div class="num">03 · Security</div>
+        <h2>Everything the card <em>refuses.</em></h2>
+        <p class="lsub">Hover an attack to throw it at the card. Each one is blocked by a rule in the contract, and each rule has a test.</p>
+        <div class="grid">
+          <article data-hit><h3>Prompt injection</h3><p>A web page tells the agent to pay an attacker. The agent obeys. The card does not.</p><code>MerchantNotAllowed</code></article>
+          <article data-hit><h3>Forged voucher</h3><p>A merchant cashes a voucher the agent never signed.</p><code>BadVoucherSignature</code></article>
+          <article data-hit><h3>Replay</h3><p>The same voucher, submitted twice, to be paid twice.</p><code>StaleVoucher</code></article>
+          <article data-hit><h3>Overspend</h3><p>The agent tries to lock more than its cap, or than the card's limit.</p><code>OverTabCap · OverCardLimit</code></article>
+          <article data-hit><h3>Stolen card number</h3><p>Someone other than the agent tries to spend with it.</p><code>NotCardAgent</code></article>
+          <article data-hit><h3>Old voucher, new tab</h3><p>Every tab has an epoch. Vouchers die with the tab they were signed for.</p><code>BadVoucherSignature</code></article>
+          <article data-hit><h3>Stolen classical key</h3><p>The Q-Day attack: forge the owner's old-style key to raise the limits.</p><code>BadOwnerSignature</code></article>
+          <article data-frost><h3>Frozen card</h3><p>One tap. No new tabs, no top-ups, merchants stop serving. Unfreezing needs your post-quantum key.</p><code>CardIsFrozen</code></article>
+        </div>
+      </section>
+
+      <section class="pq" id="pq" data-stage="pq">
+        <div class="num">04 · Why post-quantum</div>
+        <h2>Q-Day is when today's signatures <em>can be forged.</em></h2>
+        <div class="pq-body">
+          <div class="prose">
+            <p>Almost every wallet signs with ECDSA. A large enough quantum computer running Shor's algorithm can recover the private key from a public one, and then sign anything as you.</p>
+            <p>An agent that pays all day leaves a long trail of signatures and public keys. If those can be forged, its limits mean nothing.</p>
+            <p>Ensure signs every payment and every owner action with <b>ML-DSA-87</b>, the lattice-based NIST standard (FIPS 204) at its highest security level, and verifies it on chain with pqcVerify. The agent's own transactions only run inside an EVM window opened with a hybrid ML-DSA signature, so a forged ECDSA key alone moves nothing.</p>
+          </div>
+          <ul class="spec">
+            <li><span>Algorithm</span><b>ML-DSA-87 · FIPS 204</b></li>
+            <li><span>Public key</span><b>2,592 bytes</b></li>
+            <li><span>Signature</span><b>4,627 bytes</b></li>
+            <li><span>On-chain check</span><b>pqcVerify · 0x…0a01</b></li>
+            <li><span>Key registry</span><b>pqcKeyStatus · 0x…0a02</b></li>
+            <li><span>Agent transactions</span><b>hybrid-signed EVM window</b></li>
+            <li><span>Owner from the browser</span><b>QoreX, inside a PQ window</b></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="who" data-stage="who">
+        <div class="num">05 · Who it is for</div>
+        <h2>For everyone on <em>both sides</em> of the payment.</h2>
+        <div class="cols">
+          <article><h3>Teams running agents</h3><p>A card per agent, per task, per customer. Budgets that expire. A freeze button. Spend you can read on chain instead of trusting a log.</p></article>
+          <article><h3>APIs that sell to agents</h3><p>Charge per request without a transaction per request. Every voucher is backed by money already locked for you, so serving the call is never a risk.</p></article>
+          <article><h3>Anyone giving out budgets</h3><p>Bots, contractors, apps: anything that should spend some of your money, but never all of it.</p></article>
+        </div>
+      </section>
+
+      <section class="compare" id="compare" data-stage="compare">
+        <div class="num">06 · Compare</div>
+        <h2>Why not just <em>…?</em></h2>
+        <table>
+          <thead><tr><th></th><th>Share a wallet key</th><th>Approve every payment</th><th>Virtual bank card</th><th class="us">Ensure</th></tr></thead>
+          <tbody>
+            <tr><td>Agent pays on its own</td><td class="y">●</td><td class="n">○</td><td class="y">●</td><td class="us y">●</td></tr>
+            <tr><td>Limits enforced outside the AI</td><td class="n">○</td><td class="y">●</td><td class="y">●</td><td class="us y">●</td></tr>
+            <tr><td>Pay per request, no fee per request</td><td class="n">○</td><td class="n">○</td><td class="n">○</td><td class="us y">●</td></tr>
+            <tr><td>Machine-to-machine, no human checkout</td><td class="y">●</td><td class="n">○</td><td class="p">◐</td><td class="us y">●</td></tr>
+            <tr><td>Freeze instantly</td><td class="n">○</td><td class="p">◐</td><td class="y">●</td><td class="us y">●</td></tr>
+            <tr><td>Rules verifiable by anyone</td><td class="n">○</td><td class="n">○</td><td class="n">○</td><td class="us y">●</td></tr>
+            <tr><td>Signatures safe after Q-Day</td><td class="n">○</td><td class="n">○</td><td class="n">○</td><td class="us y">●</td></tr>
+          </tbody>
+        </table>
+        <p class="foot">● yes &nbsp; ◐ partly &nbsp; ○ no. Bank cards are a fine product for people; they were not built for software that pays a fraction of a cent thousands of times a day.</p>
+      </section>
+
+      <section class="cta" data-stage="cta">
+        <h2>Give your agent <em>a card.</em></h2>
+        <p>Runs on the QoreChain diana testnet. Test QOR has no value.</p>
+        <div class="ctas">
+          <button class="launch big">Launch app</button>
+          <a class="ghost" href="https://github.com/Rampop01/ensure" target="_blank" rel="noreferrer">Source on GitHub <span>↗</span></a>
+        </div>
+      </section>
+
+      <footer>
+        <span class="word">ensure</span>
+        <span>MIT licensed · built with the QoreChain developer kits for Build Before Q-Day</span>
+        <span>QoreChain diana testnet</span>
+      </footer>
+    </main>
+
+    <dialog id="issueDlg"></dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

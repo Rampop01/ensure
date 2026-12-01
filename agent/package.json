@@ -1,0 +1,27 @@
+{
+  "name": "ensure-agent",
+  "version": "1.0.0",
+  "description": "Ensure: a post-quantum treasury agent whose limits QoreChain enforces",
+  "scripts": {
+    "ensure": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "@cosmjs/stargate": "^0.39.0",
+    "@noble/curves": "^1.9.7",
+    "@qorechain/evm": "0.14.0",
+    "@qorechain/qoresign": "0.2.0",
+    "@qorechain/sdk": "0.14.0",
+    "viem": "^2.58.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}

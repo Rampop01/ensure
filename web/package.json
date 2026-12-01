@@ -1,0 +1,23 @@
+{
+  "name": "ensure-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "abi": "node -e \"const j=JSON.parse(require('fs').readFileSync('../contracts/out/EnsureCards.sol/EnsureCards.json','utf8'));require('fs').writeFileSync('src/abi.json',JSON.stringify(j.abi,null,1))\"",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "^0.7.1",
+    "three": "^0.187.0",
+    "viem": "^2.58.8"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}
