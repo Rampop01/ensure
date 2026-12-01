@@ -38,6 +38,11 @@ const CARDS = cardsAddress();
 const AGENT = await agent();
 const GATEWAY = await gateway();
 const ATTACKER = (await gateway(66)).evm as Hex; // an address no card allows
+// Wrong keys on a host (e.g. the agent's words pasted as GATEWAY_MNEMONIC) must fail loudly, not half-work.
+for (const [name, acc, want] of [["AGENT_MNEMONIC", AGENT, s0.agent], ["GATEWAY_MNEMONIC", GATEWAY, s0.gateway]] as const) {
+  if (want && acc.evm.toLowerCase() !== want.toLowerCase())
+    throw new Error(`${name} gives ${acc.evm}, but this deployment's ${name.split("_")[0].toLowerCase()} is ${want}: check the value of ${name}`);
+}
 const micro = (wei: bigint) => Number(wei / U);
 const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(5, 19), ...a);
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();

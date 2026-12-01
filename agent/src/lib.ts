@@ -35,6 +35,8 @@ export interface State {
   cards?: Hex; // EnsureCards deployment
   cardNames?: Record<number, string>;
   owner?: { cosmos: string; evm: Hex }; // public addresses only
+  agent?: Hex; // expected agent address (checks the host's keys)
+  gateway?: Hex; // expected gateway address
   demoCard?: number; // public demo card, owned by the gateway
   merchants?: { name: string; what: string; price: number; addr: Hex }[];
   payees?: Record<string, string>; // name -> qor1 address

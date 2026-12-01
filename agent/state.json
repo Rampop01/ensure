@@ -35,5 +35,7 @@
   "owner": {
     "cosmos": "qor1ql696lcyr4p26es9twc92agjxt6xnxtd42mdwt",
     "evm": "0x07f45D7f041D42ad66055Bb055751232f469996d"
-  }
+  },
+  "gateway": "0xf9Dfc2C5A427990253DFD20E11596ed57f32F292",
+  "agent": "0x724378D1305544120fEb6C469A12bD6e6B0B6b98"
 }
