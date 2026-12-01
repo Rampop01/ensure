@@ -47,7 +47,9 @@ export const saveState = (s: State) => writeFileSync(STATE_FILE, JSON.stringify(
 export function readEnv(file: string): Record<string, string> {
   // On a host (Render, Railway) keys come from environment variables instead of ~/.config/ensure.
   const fromEnv = Object.fromEntries(
-    ["OWNER_MNEMONIC", "AGENT_MNEMONIC", "AGENT_ED25519_KEY", "GATEWAY_MNEMONIC"].filter((k) => process.env[k]).map((k) => [k, process.env[k]!]),
+    ["OWNER_MNEMONIC", "AGENT_MNEMONIC", "AGENT_ED25519_KEY", "GATEWAY_MNEMONIC"].filter((k) => process.env[k])
+      // tolerate values pasted with quotes or stray spaces
+      .map((k) => [k, process.env[k]!.trim().replace(/^["']|["']$/g, "").trim().replace(/\s+/g, " ")]),
   );
   if (!existsSync(file)) {
     if (Object.keys(fromEnv).length) return fromEnv;
