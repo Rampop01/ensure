@@ -2,6 +2,8 @@
 
 **Give your AI a card. Not your wallet.**
 
+**Live app (diana testnet): https://ensure-iaua.onrender.com** (on Render's free plan the first visit after a quiet spell takes about a minute to wake up).
+
 Ensure gives an AI agent its own spending card instead of your wallet key. The card has a total budget, a cap per merchant, a list of merchants it may be used at and an expiry, and you can freeze it at any moment. Those limits live in a contract on QoreChain, so no prompt injection can move them.
 
 The agent pays per request, like a card network: it **authorises** each request with an **ML-DSA-87 voucher** signed off chain (free and instant), and the merchant **settles** the newest voucher on chain whenever it likes. The contract checks every voucher with QoreChain's `pqcVerify` precompile, and every transaction in the flow runs inside an EVM window opened with a hybrid ML-DSA signature, so a forged ECDSA key alone moves nothing.
@@ -79,7 +81,7 @@ One thing we learned on the live chain: every account that sends an EVM transact
 
 ## Use it
 
-The hosted app is live on the diana testnet, and anyone can use it:
+The hosted app at **https://ensure-iaua.onrender.com** is live on the diana testnet, and anyone can use it:
 
 - **No wallet:** open the app and use the public **Demo agent** card. Run the agent, fire the attacks and freeze the card. Every action is a real testnet transaction with an explorer link. The demo card's own limits (2 QOR, 0.4 QOR per merchant) cap what visitors can spend, which is the point of Ensure.
 - **With QoreX (testnet):** click **Connect QoreX**, then **Issue card**. You deposit your own test QOR, set your own limits and choose merchants. Ensure's agent holds the card, and only your QoreX key can change or unfreeze it. Your QoreX account needs its post-quantum key registered first: send any amount of QOR once from QoreX and it registers the key.
