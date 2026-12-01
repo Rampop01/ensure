@@ -34,6 +34,8 @@ export interface State {
   vault?: Hex;
   cards?: Hex; // EnsureCards deployment
   cardNames?: Record<number, string>;
+  owner?: { cosmos: string; evm: Hex }; // public addresses only
+  demoCard?: number; // public demo card, owned by the gateway
   merchants?: { name: string; what: string; price: number; addr: Hex }[];
   payees?: Record<string, string>; // name -> qor1 address
   attacker?: string;
@@ -43,7 +45,14 @@ export const loadState = (): State => (existsSync(STATE_FILE) ? JSON.parse(readF
 export const saveState = (s: State) => writeFileSync(STATE_FILE, JSON.stringify(s, null, 2) + "\n");
 
 export function readEnv(file: string): Record<string, string> {
-  if (!existsSync(file)) throw new Error(`missing ${file}: run "npm run ensure init" first`);
+  // On a host (Render, Railway) keys come from environment variables instead of ~/.config/ensure.
+  const fromEnv = Object.fromEntries(
+    ["OWNER_MNEMONIC", "AGENT_MNEMONIC", "AGENT_ED25519_KEY", "GATEWAY_MNEMONIC"].filter((k) => process.env[k]).map((k) => [k, process.env[k]!]),
+  );
+  if (!existsSync(file)) {
+    if (Object.keys(fromEnv).length) return fromEnv;
+    throw new Error(`missing ${file}: run "npm run ensure init" first`);
+  }
   return Object.fromEntries(
     readFileSync(file, "utf8")
       .split("\n")
@@ -207,8 +216,11 @@ export function why(e: any): string {
 // ---------------------------------------------------------------- EnsureCards
 
 import { readFileSync as _read } from "node:fs";
-export const cardsAbi = JSON.parse(_read(join(ROOT, "..", "contracts", "out", "EnsureCards.sol", "EnsureCards.json"), "utf8")).abi;
-export const cardsBytecode = JSON.parse(_read(join(ROOT, "..", "contracts", "out", "EnsureCards.sol", "EnsureCards.json"), "utf8")).bytecode.object as Hex;
+/** The ABI ships with the web app (web/src/abi.json), so a host needs no Foundry build. */
+export const cardsAbi = JSON.parse(_read(join(ROOT, "..", "web", "src", "abi.json"), "utf8"));
+/** Bytecode is only needed to deploy: run `forge build` in contracts/ first. */
+export const cardsBytecode = () =>
+  JSON.parse(_read(join(ROOT, "..", "contracts", "out", "EnsureCards.sol", "EnsureCards.json"), "utf8")).bytecode.object as Hex;
 export function cardsAddress(): Hex {
   const c = loadState().cards;
   if (!c) throw new Error("no EnsureCards yet: run `npm run ensure deploy`");

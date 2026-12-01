@@ -28,6 +28,12 @@
     }
   ],
   "cardNames": {
-    "0": "Research agent"
+    "0": "Research agent",
+    "1": "Demo agent"
+  },
+  "demoCard": 1,
+  "owner": {
+    "cosmos": "qor1ql696lcyr4p26es9twc92agjxt6xnxtd42mdwt",
+    "evm": "0x07f45D7f041D42ad66055Bb055751232f469996d"
   }
 }

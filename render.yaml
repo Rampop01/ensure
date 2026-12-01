@@ -1,0 +1,24 @@
+# Render Blueprint: one web service runs the Ensure node and serves the web app.
+# Render → New → Blueprint → pick this repo. Fill in the secret values when asked.
+services:
+  - type: web
+    name: ensure
+    runtime: node
+    plan: free
+    buildCommand: cd web && npm ci && npm run build && cd ../agent && npm ci
+    startCommand: cd agent && npx tsx src/cli.ts serve
+    healthCheckPath: /info
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Testnet keys of the agent and the merchant gateway only (from ~/.config/ensure/agent.env
+      # and gateway.env). The main owner key is never needed on the server.
+      - key: AGENT_MNEMONIC
+        sync: false
+      - key: AGENT_ED25519_KEY
+        sync: false
+      - key: GATEWAY_MNEMONIC
+        sync: false
+      # Optional: lets the agent plan with Claude instead of the rule-based planner.
+      - key: ANTHROPIC_API_KEY
+        sync: false

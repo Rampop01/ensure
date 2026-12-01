@@ -87,8 +87,9 @@ export async function allowMerchant(card: number, merchant: Hex, allowed = true)
   return ownerSigned("setMerchant", "merchantMessage", args, args);
 }
 
-async function payNative(to: string, qor: string, memo: string): Promise<{ ok: boolean; tx?: string; why?: string }> {
-  const o = await owner(), a = await agent(), k = agentKey();
+export async function payNative(to: string, qor: string, memo: string): Promise<{ ok: boolean; tx?: string; why?: string }> {
+  // Only the owner's address is needed: the agent's linked ed25519 key signs, inside the owner's rules.
+  const o = { cosmos: loadState().owner?.cosmos ?? (await owner()).cosmos }, a = await agent(), k = agentKey();
   const { nonce } = await fetchAuthNonce({ rest: REST, address: o.cosmos, pubkey: k.pk });
   const msg = await buildPhantomExecuteCosmos({ wallet: k.wallet, relayer: a.cosmos, chainId: CHAIN_ID, account: o.cosmos, to, amount: `${toUqor(qor)}uqor`, nonce });
   let res: any;
@@ -118,6 +119,8 @@ const cmds: Record<string, (...a: string[]) => Promise<void>> = {
       writeSecret(AGENT_ENV, ["# Ensure agent keys. QoreChain diana TESTNET only.", `AGENT_MNEMONIC="${generateMnemonic(256)}"`, `AGENT_ED25519_KEY=${randomBytes(32).toString("hex")}`]);
     if (!existsSync(GATEWAY_ENV)) writeSecret(GATEWAY_ENV, ["# Ensure merchant gateway. QoreChain diana TESTNET only.", `GATEWAY_MNEMONIC="${generateMnemonic(256)}"`]);
     const s = loadState();
+    const o = await owner();
+    s.owner = { cosmos: o.cosmos, evm: o.evm as Hex };
     s.merchants = await Promise.all(MERCHANTS.map(async (m, i) => ({ ...m, addr: (await gateway(i + 1)).evm as Hex })));
     saveState(s);
     await cmds.whoami();
@@ -199,7 +202,7 @@ const cmds: Record<string, (...a: string[]) => Promise<void>> = {
 
   async deploy() {
     const o = await owner();
-    const hash = await walletFor(o).deployContract({ abi: cardsAbi, bytecode: cardsBytecode, gas: 3_500_000n, ...EVM_FEES } as any);
+    const hash = await walletFor(o).deployContract({ abi: cardsAbi, bytecode: cardsBytecode(), gas: 3_500_000n, ...EVM_FEES } as any);
     const r = await pub.waitForTransactionReceipt({ hash });
     if (r.status !== "success" || !r.contractAddress) { no(`deploy ${r.status}: ${EXPLORER}${hash}`); process.exitCode = 1; return; }
     saveState({ ...loadState(), cards: r.contractAddress });
@@ -235,6 +238,23 @@ const cmds: Record<string, (...a: string[]) => Promise<void>> = {
     ok(`task signed by ${o.cosmos} (secp256k1 ADR-36 + ML-DSA-87): inbox/task.json`);
   },
 
+  /** A public demo card owned by the gateway account, so the hosted node never needs the main owner's key. */
+  async demo(deposit = "3", limit = "2", perTab = "0.4", days = "21") {
+    const g = await gateway(), a = await agent(), s = loadState();
+    done(await cardsTx(g, "deposit", [], 120_000n, parseEther(deposit)), `gateway deposits ${deposit} QOR for the demo card`);
+    const id = Number(await readCards<bigint>("cardCount"));
+    const expiry = BigInt(Math.floor(Date.now() / 1000) + Number(days) * 86400);
+    // The owner's own call, inside its post-quantum EVM window: empty signature path.
+    const r = await cardsTx(g, "setCard", [g.evm, maxUint256, a.evm, parseEther(limit), parseEther(perTab), expiry, 6 * 3600, "0x"], 1_200_000n);
+    done(r, `demo card ${id} (owner: gateway, agent: ${a.evm})`);
+    if (!r.ok) return;
+    for (const m of s.merchants ?? []) done(await cardsTx(g, "setMerchant", [BigInt(id), m.addr, true, "0x"], 1_200_000n), `card ${id}: allow ${m.name}`);
+    const st = loadState();
+    st.cardNames = { ...(st.cardNames ?? {}), [id]: "Demo agent" };
+    st.demoCard = id;
+    saveState(st);
+  },
+
   async serve() {
     await import("./node.js");
   },
@@ -247,7 +267,11 @@ const cmds: Record<string, (...a: string[]) => Promise<void>> = {
       const w = await fetchEvmWindow({ rest: REST, address: acc.cosmos });
       console.log(`${n.padEnd(8)} ${acc.evm}  ${fmt(await balance(acc.cosmos)).padEnd(12)} ML-DSA-87 ${st.registered ? "registered" : "-"}  window ${!w.found ? "none" : `${w.live ? "live" : "closed"} (${w.remainingTxs} txs, ${fmt(w.remainingValue)}${w.allowedTargets.length ? ", EnsureCards only" : ""})`}`);
     }
-    const [rules, auths] = await Promise.all([fetchSpendingRules({ rest: REST, address: o.cosmos }), fetchAuthenticators({ rest: REST, address: o.cosmos })]);
+    const [rules, auths] = await Promise.all([
+      fetchSpendingRules({ rest: REST, address: o.cosmos }).catch(() => ({ rules: [] as any[] })),
+      fetchAuthenticators({ rest: REST, address: o.cosmos }).catch(() => [] as any[]),
+    ]);
+    if (!rules.rules.length) info("native rules: none yet (run `link`)");
     const me = auths.find((x: any) => x.pubkeyHex.toLowerCase() === hex(k.pk));
     for (const x of rules.rules) info(`native rule "${x.id}": ≤ ${fmt(x.perTxLimit)} per payment, ≤ ${fmt(x.dailyLimit)} per day; agent key ${me ? (me.revoked ? "REVOKED" : "linked") : "not linked"}`);
     if (!s.cards) return;

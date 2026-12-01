@@ -1,7 +1,7 @@
 import "./style.css";
 import { World } from "./world";
 import { Simulation } from "./sim";
-import { Live } from "./live";
+import { Live, findNode } from "./live";
 import { QOR, fmt, short, type AttackKind, type Card, type FeedEvent, type Source } from "./types";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -31,11 +31,13 @@ const REASONS: Record<string, string> = {
 // ------------------------------------------------------------------ boot
 
 async function pickSource(): Promise<Source> {
-  const env = import.meta.env;
-  const forceSim = new URLSearchParams(location.search).has("sim");
-  if (!forceSim && env.VITE_CARDS_ADDRESS && env.VITE_NODE_URL) {
+  if (new URLSearchParams(location.search).has("sim")) return new Simulation();
+  // Live whenever an Ensure node answers: the configured one, or the server that served this page.
+  const node = import.meta.env.VITE_NODE_URL ?? "";
+  const info = await findNode(node);
+  if (info) {
     try {
-      const live = new Live({ contract: env.VITE_CARDS_ADDRESS, node: env.VITE_NODE_URL });
+      const live = new Live(node, info);
       await live.start();
       return live;
     } catch (e) {
@@ -51,7 +53,7 @@ await Promise.all(
 
 const src = await pickSource();
 const world = new World($("world"));
-let active = 0;
+let active = src instanceof Live && src.demoCard != null ? src.demoCard : 0; // visitors start on the public demo card
 let busy = false;
 
 // ------------------------------------------------------------------ chrome
@@ -63,12 +65,20 @@ $("mode").innerHTML =
 
 function renderAcct() {
   const el = $("acct");
-  el.innerHTML = `<span>Owner funds <strong>${fmt(src.funds())} QOR</strong></span>`;
+  const mine = src instanceof Live && src.account;
+  el.innerHTML = `<span>${src instanceof Live ? (mine ? "Your funds" : "Demo funds") : "Owner funds"} <strong>${fmt(src.funds())} QOR</strong></span>`;
   if (src instanceof Live) {
     const b = document.createElement("button");
-    b.textContent = "Connect QoreX";
+    b.textContent = mine ? short(src.account!) : "Connect QoreX";
+    b.title = mine ? "Connected with QoreX: you see and control your own cards" : "Own a card: connect your QoreX wallet (testnet)";
     b.onclick = async () => {
-      try { const a = await src.connect(); b.textContent = short(a); } catch (e: any) { say(e.message); }
+      if (src.account) return;
+      try {
+        await src.connect();
+        active = src.cards()[0]?.id ?? -1;
+        sync();
+        say(src.cards().length ? "These are your cards. Only your QoreX key can change them." : "Connected. Issue your first card: Ensure's agent will hold it, inside your limits.");
+      } catch (e: any) { say(e?.shortMessage ?? e?.message ?? String(e)); }
     };
     el.appendChild(b);
   }
@@ -268,23 +278,25 @@ $("freeze").onclick = () => {
 
 // issue dialog
 const dlg = $("issueDlg") as HTMLDialogElement;
-$("issue").onclick = () => {
-  const live = src.mode === "live" && Boolean((src as any).account);
+$("issue").onclick = async () => {
+  const live = src instanceof Live;
+  if (live && !src.account) {
+    try { await src.connect(); sync(); } catch (e: any) { say(e?.shortMessage ?? e?.message ?? String(e)); return; }
+  }
   dlg.innerHTML = `
     <form method="dialog">
       <h2>Issue a <em>card</em></h2>
       <p>Give an agent its own card instead of your wallet. These limits are enforced by the contract, not by the AI.</p>
       <label><span>Name</span><input type="text" name="name" value="Travel agent" maxlength="22" required /></label>
-      ${live ? `<label><span>Agent address</span><input type="text" name="agent" placeholder="0x… (the agent's account, with a registered ML-DSA-87 key)" required /></label>` : ""}
       <div class="row">
-        <label><span>Limit · QOR</span><input type="number" name="limit" value="3" min="0.01" step="0.01" /></label>
-        <label><span>Per merchant</span><input type="number" name="cap" value="0.8" min="0.01" step="0.01" /></label>
+        <label><span>Limit · QOR</span><input type="number" name="limit" value="${live ? 1 : 3}" min="0.01" step="0.01" /></label>
+        <label><span>Per merchant</span><input type="number" name="cap" value="${live ? 0.3 : 0.8}" min="0.01" step="0.01" /></label>
         <label><span>Days</span><input type="number" name="days" value="7" min="1" max="365" /></label>
       </div>
       <label><span>Usable at</span>
         <div class="chips">${src.merchants().map((m, i) => `<label><input type="checkbox" name="m" value="${m.addr}" ${i < 2 ? "checked" : ""}/><span>${m.name} · ${m.what}</span></label>`).join("")}</div>
       </label>
-      ${live ? `<p class="note">QoreX sends each step as an EVM transaction inside your post-quantum EVM window.</p>` : ""}
+      ${live ? `<p class="note">Held by Ensure's agent ${short((src as Live).info.agent)}. You deposit the limit from your QoreX wallet; unused money stays yours. QoreX asks you to approve each step (deposit, issue, one per merchant), each inside your post-quantum EVM window.</p>` : ""}
       <div class="actions"><button value="cancel" formnovalidate>Cancel</button><button value="ok">Issue card</button></div>
     </form>`;
   dlg.showModal();
@@ -292,14 +304,15 @@ $("issue").onclick = () => {
     if (dlg.returnValue !== "ok") return;
     const f = new FormData(dlg.querySelector("form")!);
     void act(async () => {
-      await src.issue({
+      const input = {
         name: String(f.get("name")),
         limit: Math.round(Number(f.get("limit")) * QOR),
         perTabCap: Math.round(Number(f.get("cap")) * QOR),
         days: Number(f.get("days")),
         merchants: f.getAll("m").map(String),
-        ...(live ? { agent: String(f.get("agent")) } : {}),
-      } as any);
+      };
+      if (src instanceof Live) await src.issue(input, say);
+      else await src.issue(input);
       say("New card issued. The agent can only ever spend inside these limits.");
     });
   };

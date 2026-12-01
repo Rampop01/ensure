@@ -77,6 +77,19 @@ Freezing only removes power, so the owner or the agent can do it with a plain ca
 
 One thing we learned on the live chain: every account that sends an EVM transaction, including the merchants' gateway, must have a registered post-quantum key and an open window. There is no classical-only lane.
 
+## Use it
+
+The hosted app is live on the diana testnet, and anyone can use it:
+
+- **No wallet:** open the app and use the public **Demo agent** card. Run the agent, fire the attacks and freeze the card. Every action is a real testnet transaction with an explorer link. The demo card's own limits (2 QOR, 0.4 QOR per merchant) cap what visitors can spend, which is the point of Ensure.
+- **With QoreX (testnet):** click **Connect QoreX**, then **Issue card**. You deposit your own test QOR, set your own limits and choose merchants. Ensure's agent holds the card, and only your QoreX key can change or unfreeze it. Your QoreX account needs its post-quantum key registered first: send any amount of QOR once from QoreX and it registers the key.
+
+The hosted node only holds the agent's and the merchant gateway's testnet keys, never the main owner's. It reopens its own EVM windows when they expire, and the agent refuels its gas from the owner's account through its linked key, inside the owner's spending rules (≤ 1 QOR per payment, ≤ 3 QOR per day).
+
+### Deploy your own
+
+`render.yaml` is a Render Blueprint: **New → Blueprint →** this repo, then fill in `AGENT_MNEMONIC`, `AGENT_ED25519_KEY` and `GATEWAY_MNEMONIC` (from `~/.config/ensure/agent.env` and `gateway.env`) and, optionally, `ANTHROPIC_API_KEY`. One web service runs the node and serves the web app. On the free plan it sleeps when idle, so the first visit takes about a minute.
+
 ## Run it
 
 Requirements: Node 20+, [Foundry](https://getfoundry.sh).
