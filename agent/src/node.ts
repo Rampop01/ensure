@@ -68,7 +68,7 @@ async function ensureWindow(acc: UnifiedAccount, label: string) {
   const w = await fetchEvmWindow({ rest: REST, address: acc.cosmos });
   if (w.found && w.live && Number(w.remainingTxs) > 10 && BigInt(w.remainingValue) > 1_000_000n) return;
   log(`opening a new EVM window for the ${label}`);
-  const msg = openEvmWindowMsg({ sender: acc.cosmos, blocks: 17280n, maxTxs: 1000n, maxValue: BigInt(toUqor("10")), allowedTargets: [CARDS] } as any);
+  const msg = openEvmWindowMsg({ sender: acc.cosmos, blocks: 17280n, maxTxs: 1000n, maxValue: BigInt(toUqor("15")), allowedTargets: [CARDS] } as any);
   const res: any = await broadcast(acc, [msg], `ensure: scoped EVM window (${label})`);
   if (res.code) throw new Error(`could not reopen the ${label}'s window: ${res.rawLog}`);
   await sleep(10_000);
@@ -81,6 +81,26 @@ async function ensureGas() {
   const r = await payNative(AGENT.cosmos, "1", "ensure: agent gas refuel");
   log(r.ok ? `agent refuelled 1 QOR via its linked key (${r.tx})` : `agent refuel refused: ${r.why}`);
   if (r.ok) await sleep(6_000);
+}
+
+/**
+ * The public demo card's limit is spent for good with every run, so its owner (the gateway)
+ * raises it again when little is left, depositing more QOR if needed. Visitors still can never
+ * spend more than the card allows at any moment; the owner just reissues the allowance.
+ */
+async function refillDemo(card: number) {
+  if (card !== loadState().demoCard) return;
+  const c = await readCards<any[]>("cards", [BigInt(card)]);
+  const used: bigint = c[7] + c[8];
+  if (c[2] - used >= 8n * 10n ** 17n && Number(c[4]) > Date.now() / 1000 + 3 * 86400) return; // ≥ 0.8 QOR left, ≥ 3 days
+  const funds = await readCards<bigint>("funds", [GATEWAY.evm]);
+  if (funds < 15n * 10n ** 17n) {
+    const d = await cardsTx(GATEWAY, "deposit", [], 150_000n, 2n * 10n ** 18n);
+    log(d.ok ? `gateway deposited 2 QOR for the demo card (${d.hash})` : `demo deposit failed: ${d.why}`);
+  }
+  const expiry = BigInt(Math.floor(Date.now() / 1000) + 21 * 86400);
+  const r = await cardsTx(GATEWAY, "setCard", [GATEWAY.evm, BigInt(card), AGENT.evm, used + 15n * 10n ** 17n, c[3], expiry, Number(c[5]), "0x"], 1_200_000n);
+  log(r.ok ? `demo card ${card} limit raised to ${formatEther(used + 15n * 10n ** 17n)} QOR (${r.hash})` : `demo refill failed: ${r.why}`);
 }
 
 async function prepare() {
@@ -155,6 +175,7 @@ async function runAgent(card: number) {
   const report: any = { v: 1, kind: "ensure-report", agent: AGENT.cosmos, card, at: new Date().toISOString(), vouchers: 0, settled: [], refused: [] };
   try {
     await prepare();
+    await refillDemo(card).catch((e) => log("demo refill:", why(e)));
     const c = await readCards<any[]>("cards", [BigInt(card)]);
     if (c[6]) { say("This card is frozen. The agent cannot spend."); return; }
     const task = await verifiedTask(c[0]);
