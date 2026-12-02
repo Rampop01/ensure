@@ -2,6 +2,8 @@
 
 **Give your AI a card. Not your wallet.**
 
+![Ensure landing page](docs/screens/01-landing.jpg)
+
 **Live app (diana testnet): https://ensure-iaua.onrender.com** (on Render's free plan the first visit after a quiet spell takes about a minute to wake up).
 
 Ensure gives an AI agent its own spending card instead of your wallet key. The card has a total budget, a cap per merchant, a list of merchants it may be used at and an expiry, and you can freeze it at any moment. Those limits live in a contract on QoreChain, so no prompt injection can move them.
@@ -88,7 +90,39 @@ The hosted app at **https://ensure-iaua.onrender.com** is live on the diana test
 
 The hosted node only holds the agent's and the merchant gateway's testnet keys, never the main owner's. It reopens its own EVM windows when they expire, and the agent refuels its gas from the owner's account through its linked key, inside the owner's spending rules (≤ 1 QOR per payment, ≤ 3 QOR per day).
 
-### Deploy your own
+## User flow
+
+Every screenshot below is from the live app on the diana testnet; every step is a real transaction with an explorer link in the app's ledger.
+
+**1. Open the app and connect QoreX.** Your QoreX account (with its post-quantum key registered) is your account; you see only your own cards.
+
+![Connected with QoreX](docs/screens/02-connect.jpg)
+
+**2. Issue a card.** Name it, set the total limit, the cap per merchant and how many days it lasts, and tick the merchants it may pay. QoreX approves each step: the deposit, the card, and one approval per merchant.
+
+![Issue a card](docs/screens/03-issue.jpg)
+
+**3. The card is minted on chain.** It is yours; Ensure's agent only holds it, inside these limits.
+
+![Card issued](docs/screens/04-issued.jpg)
+
+**4. Run the agent.** It verifies your signed task, plans with an AI model, opens a tab with each merchant and pays per request with ML-DSA-87 vouchers. Merchants settle on chain and unused money returns to your funds.
+
+![The agent paying merchants](docs/screens/05-run.jpg)
+
+**5. Try to fool it.** The **Attack** menu fires real attacks: a prompt injection that tells the agent to pay a stranger, a forged voucher, an overspend. The contract refuses each one.
+
+![Prompt injection refused](docs/screens/06-injection-refused.jpg)
+
+**6. Freeze it.** One tap and the card turns to ice: no new tabs, no top-ups. Unfreezing needs the owner's post-quantum authorisation.
+
+![Card frozen](docs/screens/07-frozen.jpg)
+
+**7. Withdraw.** Take your unlocked funds back to your QoreX wallet at any time.
+
+![Withdraw](docs/screens/08-withdraw.jpg)
+
+## Deploy your own
 
 `render.yaml` is a Render Blueprint: **New → Blueprint →** this repo, then fill in `AGENT_MNEMONIC`, `AGENT_ED25519_KEY` and `GATEWAY_MNEMONIC` (from `~/.config/ensure/agent.env` and `gateway.env`) and, optionally, `GROQ_API_KEY` or `ANTHROPIC_API_KEY` for the AI planner. One web service runs the node and serves the web app. On the free plan it sleeps when idle, so the first visit takes about a minute.
 
@@ -119,15 +153,14 @@ Useful commands: `npm run ensure status` (what the chain enforces right now), `n
 
 ```
 contracts/   EnsureCards.sol + 27 Foundry tests (MockPQC stands in for the precompiles locally)
-agent/       CLI, the Ensure node (merchant APIs, agent, SSE), Claude planner
+agent/       CLI, the Ensure node (merchant APIs, agent, SSE), AI planner (Groq or Claude)
 web/         landing page + 3D app (three.js); simulation and live modes
+docs/        screenshots of the user flow
 ```
 
-## Honest limits
+## Limits
 
 - Testnet only; test QOR has no value. The Ensure node holds testnet keys in `~/.config/ensure`.
-- The demo merchants are ours. Real merchants would run the same voucher check (one `eth_call`) in front of their API.
-- Settling costs gas per tab, not per request; very small tabs are not worth settling.
 - Ensure cards are not bank cards: they work where merchants accept QOR vouchers. A card-issuer partner could bridge them to Visa/Mastercard later.
 
 ## Credits
