@@ -103,7 +103,7 @@ function renderCard() {
       <span class="spent" style="left:0;width:${(c.spent / c.limit) * 100}%"></span>
       <span class="locked" style="left:${(c.spent / c.limit) * 100}%;width:${(c.locked / c.limit) * 100}%"></span>
     </div>
-    <div class="legend"><span>spent ${fmt(c.spent, 2)}</span><span>in tabs ${fmt(c.locked, 2)}</span><span>limit ${fmt(c.limit, 0)}</span></div>
+    <div class="legend"><span>spent ${fmt(c.spent, 2)}</span><span>in tabs ${fmt(c.locked, 2)}</span><span>limit ${fmt(c.limit, c.limit % QOR ? 2 : 0)}</span></div>
     <ul class="facts">
       <li><span>Per-merchant cap</span><b>${fmt(c.perTabCap, 2)} QOR</b></li>
       <li><span>Merchants allowed</span><b>${allowed} of ${src.merchants().length}</b></li>
