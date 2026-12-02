@@ -84,7 +84,7 @@ One thing we learned on the live chain: every account that sends an EVM transact
 The hosted app at **https://ensure-iaua.onrender.com** is live on the diana testnet, and anyone can use it:
 
 - **No wallet:** open the app and use the public **Demo agent** card. Run the agent, fire the attacks and freeze the card. Every action is a real testnet transaction with an explorer link. The demo card's own limits (2 QOR, 0.4 QOR per merchant) cap what visitors can spend, which is the point of Ensure.
-- **With QoreX (testnet):** click **Connect QoreX**, then **Issue card**. You deposit your own test QOR, set your own limits and choose merchants. Ensure's agent holds the card, and only your QoreX key can change or unfreeze it. Your QoreX account needs its post-quantum key registered first: send any amount of QOR once from QoreX and it registers the key.
+- **With QoreX (testnet):** click **Connect QoreX**, then **Issue card**. You deposit your own test QOR, set your own limits and choose merchants. Ensure's agent holds the card, and only your QoreX key can change or unfreeze it. Your QoreX account needs its post-quantum key registered first: send any amount of QOR once from QoreX and it registers the key. To take money back, click **Withdraw** next to your funds: anything not locked in an open tab returns to your wallet (owner-only call, inside your post-quantum EVM window).
 
 The hosted node only holds the agent's and the merchant gateway's testnet keys, never the main owner's. It reopens its own EVM windows when they expire, and the agent refuels its gas from the owner's account through its linked key, inside the owner's spending rules (≤ 1 QOR per payment, ≤ 3 QOR per day).
 

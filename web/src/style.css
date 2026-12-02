@@ -56,6 +56,9 @@ body::after {
 .acct strong { color: var(--bone); font-weight: 500; }
 .acct button { padding: 10px 16px; border-radius: 99px; border: 1px solid var(--ember); color: var(--ember); font: 500 12px var(--mono); letter-spacing: 0.06em; transition: all 0.3s var(--ease); }
 .acct button:hover { background: var(--ember); color: var(--void); box-shadow: 0 0 30px var(--ember-glow); }
+.acct button.ghost { border-color: var(--line, rgba(244,239,234,.18)); color: var(--bone); }
+.acct button.ghost:hover { border-color: var(--ember); background: transparent; color: var(--ember); box-shadow: none; }
+.acct button:disabled { opacity: .5; pointer-events: none; }
 
 /* ------------------------------------------------------------ panels */
 

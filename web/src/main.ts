@@ -80,6 +80,28 @@ function renderAcct() {
         say(src.cards().length ? "These are your cards. Only your QoreX key can change them." : "Connected. Issue your first card: Ensure's agent will hold it, inside your limits.");
       } catch (e: any) { say(e?.shortMessage ?? e?.message ?? String(e)); }
     };
+    if (mine && src.funds() > 0) {
+      const w = document.createElement("button");
+      w.className = "ghost";
+      w.textContent = "Withdraw";
+      w.title = "Move your unlocked funds from EnsureCards back to your QoreX wallet";
+      w.onclick = async () => {
+        const all = src.funds() / 1e6;
+        const raw = prompt(`Withdraw how much QOR back to your wallet? (available: ${all})`, String(all));
+        if (raw == null) return;
+        const amt = Number(raw);
+        if (!(amt > 0) || amt > all + 1e-9) { say(`Enter an amount between 0 and ${all} QOR.`); return; }
+        w.disabled = true;
+        say(`Approve in QoreX: withdraw ${amt} QOR to your wallet.`);
+        try {
+          const tx = await (src as Live).withdraw(Math.round(amt * 1e6));
+          say(`Withdrawn: ${amt} QOR is back in your wallet. Money locked in open tabs stays until the merchant settles.`);
+          row("issue", `Withdrew ${amt} QOR`, "", `back to your wallet · <a href="https://explore.qore.network/tx/${tx}" target="_blank" rel="noopener">${tx.slice(0, 10)}…</a>`);
+        } catch (e: any) { say(e?.shortMessage ?? e?.message ?? String(e)); }
+        sync();
+      };
+      el.appendChild(w);
+    }
     el.appendChild(b);
   }
 }

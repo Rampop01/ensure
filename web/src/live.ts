@@ -220,6 +220,15 @@ export class Live implements Source {
     await this.refresh();
   }
 
+  /** Take money back: from the connected owner's funds in EnsureCards to their wallet (not what is locked in open tabs). */
+  async withdraw(amount: number): Promise<Hex> {
+    if (!this.account) await this.connect();
+    const me = this.account!;
+    const hash = await this.write("withdraw", [me, me, toWei(amount), "0x"]);
+    await this.refresh();
+    return hash;
+  }
+
   async unfreeze(id: number) {
     const c = this.card(id);
     if (this.account && same(c?.owner, this.account)) { await this.write("unfreeze", [BigInt(id), "0x"]); this.emit({ kind: "unfreeze", card: id }); }
