@@ -4,6 +4,8 @@
 
 ![Ensure landing page](docs/screens/01-landing.jpg)
 
+**Demo video: https://youtu.be/TJU9cdoPWTM**
+
 **Live app (diana testnet): https://ensure-iaua.onrender.com** (on Render's free plan the first visit after a quiet spell takes about a minute to wake up).
 
 Ensure gives an AI agent its own spending card instead of your wallet key. The card has a total budget, a cap per merchant, a list of merchants it may be used at and an expiry, and you can freeze it at any moment. Those limits live in a contract on QoreChain, so no prompt injection can move them.
