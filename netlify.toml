@@ -1,0 +1,12 @@
+# Temporary hosting on Netlify while the Render free quota resets (Jan 1).
+# The web app is a static site on Netlify's CDN; netlify/server runs the Ensure node (APIs, agent, live events).
+[build]
+  command = "cd web && npm ci && npm run build && cd ../agent && npm ci --omit=dev"
+  publish = "web/dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[server]
+  region = "fra"
+  includedFiles = ["agent/**", "web/dist/**", "web/src/abi.json"]
